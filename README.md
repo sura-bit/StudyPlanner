@@ -12,7 +12,7 @@ log in, and create tasks (assignments, labs, exam revision) under a course, then
   logged-in user, who becomes its owner
 - **Accounts:** `AppUser` (username, BCrypt password hash, role `USER` or `ADMIN`)
 
-Spring Boot 4.1, Spring Data JPA on MySQL 8, Spring Security with JWT (HS256), Bean Validation,
+Spring Boot 4.2, Spring Data JPA on MySQL 8, Spring Security with JWT (HS256), Bean Validation,
 springdoc (Swagger UI). **JDK 21.**
 
 ## Setup
@@ -163,7 +163,7 @@ test runs inside a transaction that is rolled back, so the tests never change th
 `ownerUsername` and `createdAt` (set by the server).
 
 **api.http** calls all 13 endpoints and every failure. Run `reset.sql`, start the app, then run the
-requests **in order from 1 to 54** (IntelliJ HTTP client). Requests 4–6 log in and keep the tokens of
+requests **in order from 1 to 61** (IntelliJ HTTP client). Requests 4–6 log in and keep the tokens of
 admin, sura and kenny; the later requests send them as `Authorization: Bearer {{...}}`. Each request
 says what it expects in its title.
 
@@ -267,4 +267,4 @@ On a 401 the client clears the token and returns to `/login`.
 
 ## AI use
 
-No AI Used.
+I used an AI to polish the client's user interface: layout, spacing, colours and the MUI components on the login page, the task board, the form and the course catalogue. The client's behaviour (API calls, keeping the token, the redirect after a 401, showing the server's ApiError message) is my own work. 
