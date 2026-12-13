@@ -19,25 +19,51 @@ springdoc (Swagger UI). **JDK 21.**
 
 You need JDK 21 and MySQL 8.
 
-**1. Create the database and its account (once, as root).** The root password is never stored in the project.
+Run every command from the project folder (the one with `setup.sql` and `reset.sql`). The commands
+are the same in Windows Command Prompt, Windows PowerShell and the macOS / Linux terminal.
+
+**0. Make the `mysql` command available** (only if you get `'mysql' is not recognized` or
+`command not found: mysql`). The installer does not add MySQL to the PATH, so add it for this
+terminal window. Change `8.0` if you installed another version.
+
+Windows PowerShell:
+
+```powershell
+$env:Path += ";C:\Program Files\MySQL\MySQL Server 8.0\bin"
+```
+
+Windows Command Prompt:
+
+```bat
+set PATH=%PATH%;C:\Program Files\MySQL\MySQL Server 8.0\bin
+```
+
+macOS:
 
 ```bash
-mysql -u root -p < setup.sql
+export PATH="/usr/local/mysql/bin:$PATH"
+```
+
+**1. Create the database and its account (once, as root).** It asks for your MySQL root password,
+which is never stored in the project.
+
+```bash
+mysql -u root -p -e "source setup.sql"
 ```
 
 This creates the database `studyplanner` and the account `plannerapp` / `plannerapp1234`.
 
-**2. Create the tables and the sample data.** Run this again whenever you want the starting state back
-(before api.http, before the tests).
+**2. Create the tables and the sample data.** It asks for the password: `plannerapp1234`. Run this
+again whenever you want the starting state back (before api.http, before the tests).
 
 ```bash
-mysql -u plannerapp -p studyplanner < reset.sql      # password: plannerapp1234
+mysql -u plannerapp -p studyplanner -e "source reset.sql"
 ```
 
-On macOS, if you get `command not found: mysql`, use the full path `/usr/local/mysql/bin/mysql`.
+(`-e "source …"` is used instead of `< setup.sql` because PowerShell does not support `<`.)
 
-With **MySQL Workbench** instead: open `setup.sql` in a root connection and click ⚡ (Execute);
-then open a connection as `plannerapp`, open `reset.sql` and click ⚡.
+With **MySQL Workbench** instead (no PATH needed): open `setup.sql` in a root connection and click
+⚡ (Execute); then open a connection as `plannerapp` / `plannerapp1234`, open `reset.sql` and click ⚡.
 
 Spring never creates the tables: `spring.jpa.hibernate.ddl-auto=validate` only checks that the
 entities match the tables that `reset.sql` made.
@@ -65,18 +91,36 @@ while WEB101 can be deleted.
 
 ## Run
 
-After `reset.sql`:
+After `reset.sql`, in Windows (Command Prompt or PowerShell):
 
-```bash
-./gradlew bootRun          # macOS / Linux
-gradlew.bat bootRun        # Windows
+```bat
+.\gradlew bootRun
 ```
 
-With your own secret:
+On macOS / Linux:
+
+```bash
+./gradlew bootRun
+```
+
+With your own secret (optional), set `JWT_SECRET` in the same window first, then start as above.
+
+Windows PowerShell:
+
+```powershell
+$env:JWT_SECRET="put-a-long-random-secret-of-at-least-32-bytes-here"
+```
+
+Windows Command Prompt:
+
+```bat
+set JWT_SECRET=put-a-long-random-secret-of-at-least-32-bytes-here
+```
+
+macOS / Linux:
 
 ```bash
 export JWT_SECRET="put-a-long-random-secret-of-at-least-32-bytes-here"
-./gradlew bootRun
 ```
 
 The API runs on http://localhost:8080. Swagger UI: http://localhost:8080/swagger-ui.html
@@ -103,8 +147,16 @@ The Next.js client is not in Compose. Run it on the host as usual (`cd client &&
 
 ### Tests
 
+Windows (Command Prompt or PowerShell):
+
+```bat
+.\gradlew test
+```
+
+macOS / Linux:
+
 ```bash
-./gradlew test             # gradlew.bat test on Windows
+./gradlew test
 ```
 
 The tests use the same MySQL database, so run `setup.sql` and `reset.sql` first. Every controller
